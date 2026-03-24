@@ -12,11 +12,12 @@ import {
   Cell,
   Legend,
 } from 'recharts';
-import { Expense } from '@/types/expense';
+import { Expense, CustomCategory } from '@/types/expense';
 import { getCategoryTotals, getMonthlyTrend, formatCurrency } from '@/lib/utils';
 
 interface Props {
   expenses: Expense[];
+  customCategories?: CustomCategory[];
 }
 
 function CustomTooltip({ active, payload, label }: { active?: boolean; payload?: { value: number }[]; label?: string }) {
@@ -43,8 +44,8 @@ function PieTooltip({ active, payload }: { active?: boolean; payload?: { name: s
   return null;
 }
 
-export default function SpendingChart({ expenses }: Props) {
-  const categoryData = getCategoryTotals(expenses);
+export default function SpendingChart({ expenses, customCategories = [] }: Props) {
+  const categoryData = getCategoryTotals(expenses, customCategories);
   const trendData = getMonthlyTrend(expenses);
 
   if (expenses.length === 0) {

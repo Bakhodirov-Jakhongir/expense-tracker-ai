@@ -1,6 +1,6 @@
 'use client';
 
-import { Expense } from '@/types/expense';
+import { Expense, CustomCategory } from '@/types/expense';
 import CategoryBadge from './CategoryBadge';
 import { formatCurrency, formatDate } from '@/lib/utils';
 
@@ -8,14 +8,15 @@ interface Props {
   expense: Expense;
   onEdit: (expense: Expense) => void;
   onDelete: (id: string) => void;
+  customCategories?: CustomCategory[];
 }
 
-export default function ExpenseCard({ expense, onEdit, onDelete }: Props) {
+export default function ExpenseCard({ expense, onEdit, onDelete, customCategories = [] }: Props) {
   return (
     <div className="flex items-center justify-between p-4 bg-white rounded-xl border border-gray-100 hover:border-indigo-200 hover:shadow-sm transition group">
       <div className="flex items-center gap-3 min-w-0">
         <div className="flex-shrink-0">
-          <CategoryBadge category={expense.category} size="sm" />
+          <CategoryBadge category={expense.category} size="sm" customCategories={customCategories} />
         </div>
         <div className="min-w-0">
           <p className="text-sm font-medium text-gray-900 truncate">{expense.description}</p>

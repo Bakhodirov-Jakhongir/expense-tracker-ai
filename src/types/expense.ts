@@ -1,10 +1,10 @@
-export type Category =
-  | 'Food'
-  | 'Transportation'
-  | 'Entertainment'
-  | 'Shopping'
-  | 'Bills'
-  | 'Other';
+export type Category = string;
+
+export interface CustomCategory {
+  name: string;
+  color: string; // hex
+  icon: string;  // emoji
+}
 
 export interface Expense {
   id: string;
@@ -29,7 +29,7 @@ export interface FilterState {
   search: string;
 }
 
-export const CATEGORIES: Category[] = [
+export const CATEGORIES: string[] = [
   'Food',
   'Transportation',
   'Entertainment',
@@ -38,7 +38,7 @@ export const CATEGORIES: Category[] = [
   'Other',
 ];
 
-export const CATEGORY_COLORS: Record<Category, string> = {
+export const CATEGORY_COLORS: Record<string, string> = {
   Food: '#f59e0b',
   Transportation: '#3b82f6',
   Entertainment: '#8b5cf6',
@@ -47,7 +47,7 @@ export const CATEGORY_COLORS: Record<Category, string> = {
   Other: '#6b7280',
 };
 
-export const CATEGORY_BG: Record<Category, string> = {
+export const CATEGORY_BG: Record<string, string> = {
   Food: 'bg-amber-100 text-amber-800',
   Transportation: 'bg-blue-100 text-blue-800',
   Entertainment: 'bg-violet-100 text-violet-800',
@@ -56,7 +56,7 @@ export const CATEGORY_BG: Record<Category, string> = {
   Other: 'bg-gray-100 text-gray-700',
 };
 
-export const CATEGORY_ICONS: Record<Category, string> = {
+export const CATEGORY_ICONS: Record<string, string> = {
   Food: '🍔',
   Transportation: '🚗',
   Entertainment: '🎬',
@@ -64,3 +64,10 @@ export const CATEGORY_ICONS: Record<Category, string> = {
   Bills: '📄',
   Other: '📦',
 };
+
+export const CUSTOM_CATEGORY_COLOR_PALETTE: string[] = [
+  '#10b981', '#f97316', '#06b6d4', '#84cc16',
+  '#a855f7', '#f43f5e', '#14b8a6', '#eab308',
+];
+
+export const CUSTOM_CATEGORY_DEFAULT_ICON = '🏷️';

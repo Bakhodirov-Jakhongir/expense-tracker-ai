@@ -18,7 +18,19 @@ const DEFAULT_FILTERS: FilterState = {
 };
 
 export default function ExpensesPage() {
-  const { expenses, filteredExpenses, filters, setFilters, addExpense, updateExpense, deleteExpense, hydrated } = useExpenses();
+  const {
+    expenses,
+    filteredExpenses,
+    filters,
+    setFilters,
+    addExpense,
+    updateExpense,
+    deleteExpense,
+    customCategories,
+    allCategories,
+    addCategory,
+    hydrated,
+  } = useExpenses();
   const [modalOpen, setModalOpen] = useState(false);
   const [editingExpense, setEditingExpense] = useState<Expense | null>(null);
   const [deleteConfirm, setDeleteConfirm] = useState<string | null>(null);
@@ -108,6 +120,7 @@ export default function ExpensesPage() {
         filters={filters}
         onChange={setFilters}
         onReset={() => setFilters(DEFAULT_FILTERS)}
+        categories={allCategories}
       />
 
       {/* Expense list */}
@@ -146,6 +159,7 @@ export default function ExpensesPage() {
               expense={expense}
               onEdit={handleEdit}
               onDelete={handleDelete}
+              customCategories={customCategories}
             />
           ))}
         </div>
@@ -161,6 +175,8 @@ export default function ExpensesPage() {
           onSubmit={handleFormSubmit}
           onCancel={() => { setModalOpen(false); setEditingExpense(null); }}
           initialData={editingExpense}
+          categories={allCategories}
+          onAddCategory={addCategory}
         />
       </Modal>
 

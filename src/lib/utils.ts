@@ -1,5 +1,5 @@
 import { format, parseISO, startOfMonth, endOfMonth, isWithinInterval } from 'date-fns';
-import { Expense, Category, CATEGORY_COLORS } from '@/types/expense';
+import { Expense, CustomCategory, CATEGORY_COLORS } from '@/types/expense';
 
 export function formatCurrency(amount: number): string {
   return new Intl.NumberFormat('en-US', {
@@ -32,15 +32,15 @@ export function getMonthlySpending(expenses: Expense[], date: Date = new Date())
     .reduce((sum, e) => sum + e.amount, 0);
 }
 
-export function getTopCategory(expenses: Expense[]): { category: Category; total: number } | null {
+export function getTopCategory(expenses: Expense[]): { category: string; total: number } | null {
   if (expenses.length === 0) return null;
-  const totals: Partial<Record<Category, number>> = {};
+  const totals: Record<string, number> = {};
   for (const e of expenses) {
     totals[e.category] = (totals[e.category] ?? 0) + e.amount;
   }
-  let topCat: Category | null = null;
+  let topCat: string | null = null;
   let topVal = 0;
-  for (const [cat, val] of Object.entries(totals) as [Category, number][]) {
+  for (const [cat, val] of Object.entries(totals)) {
     if (val > topVal) {
       topVal = val;
       topCat = cat;
@@ -49,13 +49,21 @@ export function getTopCategory(expenses: Expense[]): { category: Category; total
   return topCat ? { category: topCat, total: topVal } : null;
 }
 
-export function getCategoryTotals(expenses: Expense[]): { category: Category; total: number; color: string }[] {
-  const totals: Partial<Record<Category, number>> = {};
+export function getCategoryTotals(
+  expenses: Expense[],
+  customCategories: CustomCategory[] = []
+): { category: string; total: number; color: string }[] {
+  const totals: Record<string, number> = {};
   for (const e of expenses) {
     totals[e.category] = (totals[e.category] ?? 0) + e.amount;
   }
-  return (Object.entries(totals) as [Category, number][])
-    .map(([category, total]) => ({ category, total, color: CATEGORY_COLORS[category] }))
+  const customColorMap = Object.fromEntries(customCategories.map((c) => [c.name, c.color]));
+  return Object.entries(totals)
+    .map(([category, total]) => ({
+      category,
+      total,
+      color: CATEGORY_COLORS[category] ?? customColorMap[category] ?? '#6b7280',
+    }))
     .sort((a, b) => b.total - a.total);
 }
 

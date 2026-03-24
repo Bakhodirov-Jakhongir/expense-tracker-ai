@@ -1,10 +1,18 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
-import { Expense, ExpenseFormData, FilterState, Category } from '@/types/expense';
-import { loadExpenses, saveExpenses } from '@/lib/storage';
+import {
+  Expense,
+  ExpenseFormData,
+  FilterState,
+  CustomCategory,
+  CATEGORIES,
+  CUSTOM_CATEGORY_COLOR_PALETTE,
+  CUSTOM_CATEGORY_DEFAULT_ICON,
+} from '@/types/expense';
+import { loadExpenses, saveExpenses, loadCustomCategories, saveCustomCategories } from '@/lib/storage';
 import { generateId } from '@/lib/utils';
-import { parseISO, isWithinInterval } from 'date-fns';
+import { parseISO } from 'date-fns';
 
 function applyFilters(expenses: Expense[], filters: FilterState): Expense[] {
   return expenses.filter((e) => {
@@ -33,6 +41,7 @@ function applyFilters(expenses: Expense[], filters: FilterState): Expense[] {
 
 export function useExpenses() {
   const [expenses, setExpenses] = useState<Expense[]>([]);
+  const [customCategories, setCustomCategories] = useState<CustomCategory[]>([]);
   const [hydrated, setHydrated] = useState(false);
   const [filters, setFilters] = useState<FilterState>({
     category: 'All',
@@ -43,12 +52,17 @@ export function useExpenses() {
 
   useEffect(() => {
     setExpenses(loadExpenses());
+    setCustomCategories(loadCustomCategories());
     setHydrated(true);
   }, []);
 
   useEffect(() => {
     if (hydrated) saveExpenses(expenses);
   }, [expenses, hydrated]);
+
+  useEffect(() => {
+    if (hydrated) saveCustomCategories(customCategories);
+  }, [customCategories, hydrated]);
 
   const addExpense = useCallback((data: ExpenseFormData) => {
     const expense: Expense = {
@@ -84,7 +98,21 @@ export function useExpenses() {
     setExpenses((prev) => prev.filter((e) => e.id !== id));
   }, []);
 
+  const addCategory = useCallback((name: string) => {
+    const trimmed = name.trim();
+    if (!trimmed) return;
+    setCustomCategories((prev) => {
+      const exists = [...CATEGORIES, ...prev.map((c) => c.name)].some(
+        (c) => c.toLowerCase() === trimmed.toLowerCase()
+      );
+      if (exists) return prev;
+      const color = CUSTOM_CATEGORY_COLOR_PALETTE[prev.length % CUSTOM_CATEGORY_COLOR_PALETTE.length];
+      return [...prev, { name: trimmed, color, icon: CUSTOM_CATEGORY_DEFAULT_ICON }];
+    });
+  }, []);
+
   const filteredExpenses = applyFilters(expenses, filters);
+  const allCategories = [...CATEGORIES, ...customCategories.map((c) => c.name)];
 
   return {
     expenses,
@@ -94,6 +122,9 @@ export function useExpenses() {
     addExpense,
     updateExpense,
     deleteExpense,
+    customCategories,
+    allCategories,
+    addCategory,
     hydrated,
   };
 }

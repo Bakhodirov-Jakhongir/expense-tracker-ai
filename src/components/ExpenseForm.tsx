@@ -1,13 +1,15 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { Expense, ExpenseFormData, CATEGORIES, Category } from '@/types/expense';
+import { Expense, ExpenseFormData } from '@/types/expense';
 import { format } from 'date-fns';
 
 interface Props {
   onSubmit: (data: ExpenseFormData) => void;
   onCancel: () => void;
   initialData?: Expense | null;
+  categories: string[];
+  onAddCategory: (name: string) => void;
 }
 
 const defaultForm = (): ExpenseFormData => ({
@@ -23,9 +25,11 @@ interface FormErrors {
   date?: string;
 }
 
-export default function ExpenseForm({ onSubmit, onCancel, initialData }: Props) {
+export default function ExpenseForm({ onSubmit, onCancel, initialData, categories, onAddCategory }: Props) {
   const [form, setForm] = useState<ExpenseFormData>(defaultForm());
   const [errors, setErrors] = useState<FormErrors>({});
+  const [showNewInput, setShowNewInput] = useState(false);
+  const [newCategoryName, setNewCategoryName] = useState('');
 
   useEffect(() => {
     if (initialData) {
@@ -39,6 +43,8 @@ export default function ExpenseForm({ onSubmit, onCancel, initialData }: Props) 
       setForm(defaultForm());
     }
     setErrors({});
+    setShowNewInput(false);
+    setNewCategoryName('');
   }, [initialData]);
 
   function validate(): boolean {
@@ -74,6 +80,20 @@ export default function ExpenseForm({ onSubmit, onCancel, initialData }: Props) 
     }
   }
 
+  function handleCreateCategory() {
+    const trimmed = newCategoryName.trim();
+    if (!trimmed) return;
+    const existing = categories.find((c) => c.toLowerCase() === trimmed.toLowerCase());
+    if (existing) {
+      set('category', existing);
+    } else {
+      onAddCategory(trimmed);
+      set('category', trimmed);
+    }
+    setShowNewInput(false);
+    setNewCategoryName('');
+  }
+
   return (
     <form onSubmit={handleSubmit} noValidate>
       <div className="space-y-4">
@@ -103,14 +123,56 @@ export default function ExpenseForm({ onSubmit, onCancel, initialData }: Props) 
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-1">Category</label>
           <select
-            value={form.category}
-            onChange={(e) => set('category', e.target.value as Category)}
+            value={showNewInput ? '__new__' : form.category}
+            onChange={(e) => {
+              if (e.target.value === '__new__') {
+                setShowNewInput(true);
+                setNewCategoryName('');
+              } else {
+                set('category', e.target.value);
+                setShowNewInput(false);
+              }
+            }}
             className="w-full px-3 py-2.5 border border-gray-300 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 transition"
           >
-            {CATEGORIES.map((cat) => (
+            {categories.map((cat) => (
               <option key={cat} value={cat}>{cat}</option>
             ))}
+            <option value="__new__">+ Create new category...</option>
           </select>
+
+          {showNewInput && (
+            <div className="mt-2 flex gap-2">
+              <input
+                type="text"
+                placeholder="Category name"
+                value={newCategoryName}
+                onChange={(e) => setNewCategoryName(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') { e.preventDefault(); handleCreateCategory(); }
+                  if (e.key === 'Escape') { setShowNewInput(false); }
+                }}
+                className="flex-1 px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                autoFocus
+                maxLength={30}
+              />
+              <button
+                type="button"
+                onClick={handleCreateCategory}
+                disabled={!newCategoryName.trim()}
+                className="px-3 py-2 bg-indigo-600 text-white rounded-lg text-sm font-medium hover:bg-indigo-700 disabled:opacity-40 transition"
+              >
+                Create
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowNewInput(false)}
+                className="px-3 py-2 border border-gray-300 text-gray-700 rounded-lg text-sm hover:bg-gray-50 transition"
+              >
+                Cancel
+              </button>
+            </div>
+          )}
         </div>
 
         {/* Description */}

@@ -13,7 +13,16 @@ import { exportToCSV } from '@/lib/utils';
 import Link from 'next/link';
 
 export default function DashboardPage() {
-  const { expenses, filteredExpenses, addExpense, updateExpense, deleteExpense, hydrated } = useExpenses();
+  const {
+    expenses,
+    addExpense,
+    updateExpense,
+    deleteExpense,
+    customCategories,
+    allCategories,
+    addCategory,
+    hydrated,
+  } = useExpenses();
   const [modalOpen, setModalOpen] = useState(false);
   const [editingExpense, setEditingExpense] = useState<Expense | null>(null);
   const [deleteConfirm, setDeleteConfirm] = useState<string | null>(null);
@@ -97,7 +106,7 @@ export default function DashboardPage() {
       <SummaryCards expenses={expenses} />
 
       {/* Charts */}
-      <SpendingChart expenses={expenses} />
+      <SpendingChart expenses={expenses} customCategories={customCategories} />
 
       {/* Recent expenses */}
       <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5">
@@ -131,6 +140,7 @@ export default function DashboardPage() {
                 expense={expense}
                 onEdit={handleEdit}
                 onDelete={handleDelete}
+                customCategories={customCategories}
               />
             ))}
           </div>
@@ -147,6 +157,8 @@ export default function DashboardPage() {
           onSubmit={handleFormSubmit}
           onCancel={() => { setModalOpen(false); setEditingExpense(null); }}
           initialData={editingExpense}
+          categories={allCategories}
+          onAddCategory={addCategory}
         />
       </Modal>
 
