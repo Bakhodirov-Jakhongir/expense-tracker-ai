@@ -1,0 +1,29 @@
+## Top Categories Page — Implementation Summary
+
+### What was implemented
+A `/top-categories` page that shows a ranked list of expense categories by total spend.
+
+Features:
+- Top 10 categories sorted by total spend (descending)
+- Each row: rank number, category icon + name badge, proportional progress bar, percentage, formatted total
+- Empty state when no expenses exist (with link to add first expense)
+- Spinner shown during SSR hydration
+- Nav link added to Navbar
+
+### Files created
+- src/app/top-categories/page.tsx (new)
+
+### Files modified
+- src/components/Navbar.tsx — added { href: '/top-categories', label: 'Top Categories' } to links array
+
+### Dependencies added
+None.
+
+### Implementation notes
+- Uses existing `getCategoryTotals()` from `src/lib/utils.ts` which already computes per-category totals sorted descending
+- Uses `CATEGORY_ICONS` and `CATEGORY_BG` from `src/types/expense.ts` for consistent icon/color rendering
+- Progress bar width driven by inline style (percentage of grand total), color from `CATEGORY_COLORS` via `getCategoryTotals` return value
+- Waits for `hydrated` flag from `useExpenses()` before rendering data (avoids SSR mismatch)
+
+### Build result
+PASS — all 4 routes compiled successfully (/, /expenses, /top-categories, /_not-found)

@@ -1,0 +1,31 @@
+## Top Vendors Page — Implementation Summary
+
+### What was implemented
+A `/top-vendors` page that shows a ranked list of vendors (expense descriptions) by total spend.
+
+Features:
+- Top 10 vendors sorted by total spend (descending)
+- Each row: rank number, vendor name + transaction count, proportional progress bar, percentage, formatted total
+- Vendor grouping is case-insensitive (trims and lowercases description for key)
+- Empty state when no expenses exist (with link to add first expense)
+- Spinner shown during SSR hydration
+- Nav link added to Navbar
+
+### Files created
+- src/app/top-vendors/page.tsx (new)
+
+### Files modified
+- src/components/Navbar.tsx — added { href: '/top-vendors', label: 'Top Vendors' } to links array
+
+### Dependencies added
+None.
+
+### Implementation notes
+- Groups expenses by `description.toLowerCase().trim()` but displays the original casing of the first occurrence
+- Skips expenses with empty descriptions
+- Progress bar uses indigo-500 (consistent with app accent color)
+- Percentage computed against the top-10 vendors' total (not all expenses) to make bars meaningful
+- Waits for `hydrated` flag from `useExpenses()` before rendering data (avoids SSR mismatch)
+
+### Build result
+PASS — all 4 routes compiled successfully (/, /expenses, /top-vendors, /_not-found)
